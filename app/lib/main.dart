@@ -52,13 +52,13 @@ class MainApp extends StatelessWidget {
                       onPressed: () {},
                       icon: Icon(Icons.add),
                       style: IconButton.styleFrom(
-                        foregroundColor: Colors.white, // Icon color
-                        backgroundColor: Color(0xFF542E49), // Fill color
+                        foregroundColor: Color(0xFFFFFDFC),
+                        backgroundColor: Color(0xFF542E49),
                         padding: EdgeInsets.all(13),
                         shape: RoundedRectangleBorder(
                           borderRadius: BorderRadius.circular(
                             15,
-                          ), // Default is circular (StadiumBorder)
+                          ),
                         ),
                       ),
                     ),
@@ -69,7 +69,8 @@ class MainApp extends StatelessWidget {
                 TextField(
                   style: TextStyle(fontSize: 13),
                   decoration: InputDecoration(
-                    fillColor: Colors.white,
+                    filled: true,
+                    fillColor: Color(0xFFFFFDFC),
                     enabledBorder: OutlineInputBorder(
                       borderRadius: BorderRadius.circular(15),
                       borderSide: BorderSide(
@@ -113,6 +114,9 @@ class MainApp extends StatelessWidget {
                     ViewSelector(),
                   ],
                 ),
+
+                const SizedBox(height: 15),
+                Expanded(child: PeopleGrid()),
               ],
             ),
           ),
@@ -152,6 +156,85 @@ class _ViewSelectorState extends State<ViewSelector> {
           icon: Icon(Icons.format_list_bulleted_rounded),
         ),
       ],
+    );
+  }
+}
+
+class PeopleGrid extends StatefulWidget {
+  const PeopleGrid({super.key});
+
+  @override
+  State<PeopleGrid> createState() => _PeopleGridState();
+}
+
+class _PeopleGridState extends State<PeopleGrid> {
+  @override
+  Widget build(BuildContext context) {
+    return GridView.count(
+      crossAxisCount: 2,
+
+      children: List.generate(10, (index) {
+        return PersonGridCard();
+      }),
+    );
+  }
+}
+
+class PersonGridCard extends StatelessWidget {
+  const PersonGridCard({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: EdgeInsetsGeometry.symmetric(horizontal: 13, vertical: 12),
+      decoration: BoxDecoration(
+        border: Border.all(
+          color: Color(0xFFE7DED9),
+          strokeAlign: BorderSide.strokeAlignInside,
+          width: 1,
+        ),
+        borderRadius: BorderRadius.circular(19),
+        color: Color(0xFFFFFDFC),
+      ),
+      child: Column(
+        children: [
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              ClipRRect(
+                borderRadius: BorderRadius.circular(15),
+                child: Image.asset(
+                  'assets/images/monkey.jpg',
+                  height: 61,
+                  fit: BoxFit.cover,
+                ),
+              ),
+
+              Spacer(),
+
+              IconButton.filled(
+                onPressed: () {
+                  print('Algo ha de hacer');
+                },
+                icon: Icon(Icons.arrow_forward_ios_rounded),
+                iconSize: 10,
+                style: IconButton.styleFrom(
+                  foregroundColor: Color(0xFF542E49),
+                  backgroundColor: Color(0xFFF6EEF3),
+                  padding: EdgeInsets.all(9),
+                  minimumSize: Size.zero,
+                  tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(
+                      8,
+                    ),
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ],
+      ),
     );
   }
 }
