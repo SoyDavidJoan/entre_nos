@@ -1,7 +1,164 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:flutter/widgets.dart';
+import 'package:path/path.dart';
+import 'package:sqflite/sqflite.dart';
 
-void main() {
+void main() async {
+  WidgetsFlutterBinding.ensureInitialized();
+  final database = openDatabase(
+    // Set the path to the database. Note: Using the `join` function from the
+    // `path` package is best practice to ensure the path is correctly
+    // constructed for each platform.
+    join(await getDatabasesPath(), 'prm.db'),
+    // When the database is first created, create a table to store dogs.
+    onCreate: (db, version) {
+      // Run the CREATE TABLE statement on the database.
+      return db.execute(
+        'CREATE TABLE people(name TEXT, last_name TEXT, alias TEXT, birthday TEXT, current_job TEXT)',
+      );
+    },
+    // Set the version. This executes the onCreate function and provides a
+    // path to perform database upgrades and downgrades.
+    version: 1,
+  );
+
+  // Define a function that inserts dogs into the database
+  Future<void> insertPerson(Person person) async {
+    // Get a reference to the database.
+    final db = await database;
+
+    // Insert the Dog into the correct table. You might also specify the
+    // `conflictAlgorithm` to use in case the same dog is inserted twice.
+    //
+    // In this case, replace any previous data.
+    await db.insert(
+      'people',
+      person.toMap(),
+      conflictAlgorithm: ConflictAlgorithm.replace,
+    );
+  }
+
+  // Create a Dog and add it to the dogs table
+  var jessicaAngeles = Person(
+    name: 'Jessica',
+    lastName: 'Angeles',
+    alias: 'Zelda',
+    birthday: '1993-04-23',
+    currentJob: 'Actriz de doblaje',
+  );
+  var luisLeonardoCarreton = Person(
+    name: 'Luis Leonardo',
+    lastName: 'Carretón',
+    alias: 'Spider-Man (PS4)',
+    birthday: '1985-08-29',
+    currentJob: 'Actor de doblaje',
+  );
+
+  var rossyAguirre = Person(
+    name: 'Rossy',
+    lastName: 'Aguirre',
+    alias: 'Akane Tendo',
+    birthday: '1970-12-19',
+    currentJob: 'Actriz de doblaje',
+  );
+
+  var gerardoReyero = Person(
+    name: 'Gerardo',
+    lastName: 'Reyero',
+    alias: 'Homero Simpson',
+    birthday: '1965-02-23',
+    currentJob: 'Actor de doblaje',
+  );
+
+  var claudiaMotta = Person(
+    name: 'Claudia',
+    lastName: 'Motta',
+    alias: 'Bart Simpson',
+    birthday: '1977-04-06',
+    currentJob: 'Actriz de doblaje',
+  );
+
+  var pepeLavastida = Person(
+    name: 'José',
+    lastName: 'Lavastida',
+    alias: 'Barney Gómez',
+    birthday: '1947-05-01',
+    currentJob: 'Actor de doblaje',
+  );
+
+  await insertPerson(jessicaAngeles);
+  await insertPerson(pepeLavastida);
+  await insertPerson(claudiaMotta);
+  await insertPerson(gerardoReyero);
+  await insertPerson(rossyAguirre);
+  await insertPerson(luisLeonardoCarreton);
+
+  // A method that retrieves all the dogs from the dogs table.
+  Future<List<Person>> people() async {
+    // Get a reference to the database.
+    final db = await database;
+
+    // Query the table for all the dogs.
+    final List<Map<String, Object?>> peopleMaps = await db.query('people');
+
+    // Convert the list of each dog's fields into a list of `Dog` objects.
+    return [
+      for (final {
+            'name': name as String,
+            'last_name': lastName as String,
+            'alias': alias as String,
+            'birthday': birthday as String,
+            'current_job': currentJob as String,
+          }
+          in peopleMaps)
+        Person(
+          name: name,
+          lastName: lastName,
+          alias: alias,
+          birthday: birthday,
+          currentJob: currentJob,
+        ),
+    ];
+  }
+
+  // Now, use the method above to retrieve all the dogs.
+  print(await people()); // Prints a list that include Fido.
+
   runApp(const MainApp());
+}
+
+class Person {
+  final String name;
+  final String lastName;
+  final String alias;
+  final String birthday;
+  final String currentJob;
+
+  Person({
+    required this.name,
+    required this.lastName,
+    required this.alias,
+    required this.birthday,
+    required this.currentJob,
+  });
+
+  // Convierte una instancia de Person en un Map. Las claves deben coincidir
+  // con los nombres de las columnas en la base de datos.
+  Map<String, Object?> toMap() {
+    return {
+      'name': name,
+      'last_name': lastName,
+      'alias': alias,
+      'birthday': birthday,
+      'current_job': currentJob,
+    };
+  }
+
+  // Facilita inspeccionar la información de cada Person al imprimirla.
+  @override
+  String toString() {
+    return 'Person{name: $name, lastName: $lastName, alias: $alias, birthday: $birthday, currentJob: $currentJob}';
+  }
 }
 
 class MainApp extends StatelessWidget {
