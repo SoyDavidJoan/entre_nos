@@ -56,9 +56,7 @@ class MainApp extends StatelessWidget {
                         backgroundColor: Color(0xFF542E49),
                         padding: EdgeInsets.all(13),
                         shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(
-                            15,
-                          ),
+                          borderRadius: BorderRadius.circular(15),
                         ),
                       ),
                     ),
@@ -172,7 +170,9 @@ class _PeopleGridState extends State<PeopleGrid> {
   Widget build(BuildContext context) {
     return GridView.count(
       crossAxisCount: 2,
-
+      crossAxisSpacing: 12,
+      mainAxisSpacing: 12,
+      mainAxisExtent: 171,
       children: List.generate(10, (index) {
         return PersonGridCard();
       }),
@@ -197,6 +197,8 @@ class PersonGridCard extends StatelessWidget {
         color: Color(0xFFFFFDFC),
       ),
       child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        spacing: 5,
         children: [
           Row(
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -225,13 +227,43 @@ class PersonGridCard extends StatelessWidget {
                   minimumSize: Size.zero,
                   tapTargetSize: MaterialTapTargetSize.shrinkWrap,
                   shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(
-                      8,
-                    ),
+                    borderRadius: BorderRadius.circular(8),
                   ),
                 ),
               ),
             ],
+          ),
+
+          Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                'Jessica Angeles',
+                style: TextStyle(
+                  fontWeight: FontWeight.w600,
+                  fontSize: 14,
+                  color: Color(0xFF251E23),
+                ),
+              ),
+              Text(
+                '"Zelda"',
+                style: TextStyle(
+                  fontWeight: FontWeight.w500,
+                  fontSize: 14,
+                  color: Color(0xFF542E49),
+                ),
+              ),
+
+              Text(
+                'Actriz de Doblaje',
+                style: TextStyle(fontSize: 12, color: Color(0xFF675D64)),
+              ),
+            ],
+          ),
+
+          Text(
+            '33 años · 25 abr',
+            style: TextStyle(fontSize: 12, color: Color(0xFF675D64)),
           ),
         ],
       ),
