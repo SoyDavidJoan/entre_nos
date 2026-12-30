@@ -1,4 +1,4 @@
-name: entre_nos
+name: app
 description: "A new Flutter project."
 publish_to: 'none'
 version: 0.1.0+1
@@ -31,3 +31,4 @@ flutter:
           weight: 700
         - asset: assets/fonts/Inter/Inter_18pt-Italic.ttf
           style: italic
+
