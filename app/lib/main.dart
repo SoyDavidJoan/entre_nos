@@ -1,52 +1,20 @@
 import 'package:material_ui/material_ui.dart';
-import 'package:flutter/widgets.dart';
-import 'package:path/path.dart';
-import 'package:sqflite/sqflite.dart';
+import 'package:intl/intl.dart';
+import 'package:intl/date_symbol_data_local.dart';
+import 'package:app/database.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
-  final database = openDatabase(
-    // Set the path to the database. Note: Using the `join` function from the
-    // `path` package is best practice to ensure the path is correctly
-    // constructed for each platform.
-    join(await getDatabasesPath(), 'prm.db'),
-    // When the database is first created, create a table to store dogs.
-    onCreate: (db, version) {
-      // Run the CREATE TABLE statement on the database.
-      return db.execute(
-        'CREATE TABLE people(name TEXT, last_name TEXT, alias TEXT, birthday TEXT, current_job TEXT)',
-      );
-    },
-    // Set the version. This executes the onCreate function and provides a
-    // path to perform database upgrades and downgrades.
-    version: 1,
-  );
+  initializeDateFormatting('es_MX');
 
-  // Define a function that inserts dogs into the database
-  Future<void> insertPerson(Person person) async {
-    // Get a reference to the database.
-    final db = await database;
-
-    // Insert the Dog into the correct table. You might also specify the
-    // `conflictAlgorithm` to use in case the same dog is inserted twice.
-    //
-    // In this case, replace any previous data.
-    await db.insert(
-      'people',
-      person.toMap(),
-      conflictAlgorithm: ConflictAlgorithm.replace,
-    );
-  }
-
-  // Create a Dog and add it to the dogs table
-  var jessicaAngeles = Person(
+  final jessicaAngeles = Person(
     name: 'Jessica',
     lastName: 'Angeles',
     alias: 'Zelda',
     birthday: '1993-04-23',
     currentJob: 'Actriz de doblaje',
   );
-  var luisLeonardoCarreton = Person(
+  final luisLeonardoCarreton = Person(
     name: 'Luis Leonardo',
     lastName: 'Carretón',
     alias: 'Spider-Man (PS4)',
@@ -54,7 +22,7 @@ void main() async {
     currentJob: 'Actor de doblaje',
   );
 
-  var rossyAguirre = Person(
+  final rossyAguirre = Person(
     name: 'Rossy',
     lastName: 'Aguirre',
     alias: 'Akane Tendo',
@@ -62,7 +30,7 @@ void main() async {
     currentJob: 'Actriz de doblaje',
   );
 
-  var gerardoReyero = Person(
+  final gerardoReyero = Person(
     name: 'Gerardo',
     lastName: 'Reyero',
     alias: 'Homero Simpson',
@@ -70,7 +38,7 @@ void main() async {
     currentJob: 'Actor de doblaje',
   );
 
-  var claudiaMotta = Person(
+  final claudiaMotta = Person(
     name: 'Claudia',
     lastName: 'Motta',
     alias: 'Bart Simpson',
@@ -78,7 +46,7 @@ void main() async {
     currentJob: 'Actriz de doblaje',
   );
 
-  var pepeLavastida = Person(
+  final pepeLavastida = Person(
     name: 'José',
     lastName: 'Lavastida',
     alias: 'Barney Gómez',
@@ -93,72 +61,7 @@ void main() async {
   await insertPerson(rossyAguirre);
   await insertPerson(luisLeonardoCarreton);
 
-  // A method that retrieves all the dogs from the dogs table.
-  Future<List<Person>> people() async {
-    // Get a reference to the database.
-    final db = await database;
-
-    // Query the table for all the dogs.
-    final List<Map<String, Object?>> peopleMaps = await db.query('people');
-
-    // Convert the list of each dog's fields into a list of `Dog` objects.
-    return [
-      for (final {
-            'name': name as String,
-            'last_name': lastName as String,
-            'alias': alias as String,
-            'birthday': birthday as String,
-            'current_job': currentJob as String,
-          }
-          in peopleMaps)
-        Person(
-          name: name,
-          lastName: lastName,
-          alias: alias,
-          birthday: birthday,
-          currentJob: currentJob,
-        ),
-    ];
-  }
-
-  // Now, use the method above to retrieve all the dogs.
-  print(await people()); // Prints a list that include Fido.
-
   runApp(const MainApp());
-}
-
-class Person {
-  final String name;
-  final String lastName;
-  final String alias;
-  final String birthday;
-  final String currentJob;
-
-  Person({
-    required this.name,
-    required this.lastName,
-    required this.alias,
-    required this.birthday,
-    required this.currentJob,
-  });
-
-  // Convierte una instancia de Person en un Map. Las claves deben coincidir
-  // con los nombres de las columnas en la base de datos.
-  Map<String, Object?> toMap() {
-    return {
-      'name': name,
-      'last_name': lastName,
-      'alias': alias,
-      'birthday': birthday,
-      'current_job': currentJob,
-    };
-  }
-
-  // Facilita inspeccionar la información de cada Person al imprimirla.
-  @override
-  String toString() {
-    return 'Person{name: $name, lastName: $lastName, alias: $alias, birthday: $birthday, currentJob: $currentJob}';
-  }
 }
 
 class MainApp extends StatelessWidget {
@@ -323,22 +226,50 @@ class PeopleGrid extends StatefulWidget {
 }
 
 class _PeopleGridState extends State<PeopleGrid> {
+  List<Person> _people = [];
+  bool _loading = true;
+
+  @override
+  void initState() {
+    super.initState();
+    _load();
+  }
+
+  Future<void> _load() async {
+    final data = await getPeople();
+    if (!mounted) return;
+    setState(() {
+      _people = data;
+      _loading = false;
+    });
+  }
+
   @override
   Widget build(BuildContext context) {
-    return GridView.count(
-      crossAxisCount: 2,
-      crossAxisSpacing: 12,
-      mainAxisSpacing: 12,
-      mainAxisExtent: 171,
-      children: List.generate(10, (index) {
-        return PersonGridCard();
-      }),
+    if (_loading) {
+      return const Center(child: CircularProgressIndicator());
+    }
+
+    return GridView.builder(
+      itemCount: _people.length,
+      gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+        crossAxisCount: 2,
+        crossAxisSpacing: 12,
+        mainAxisSpacing: 12,
+        mainAxisExtent: 171,
+      ),
+      itemBuilder: (context, index) {
+        final person = _people[index];
+        return PersonGridCard(person: person);
+      },
     );
   }
 }
 
 class PersonGridCard extends StatelessWidget {
-  const PersonGridCard({super.key});
+  final Person person;
+
+  const PersonGridCard({super.key, required this.person});
 
   @override
   Widget build(BuildContext context) {
@@ -395,7 +326,9 @@ class PersonGridCard extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text(
-                'Jessica Angeles',
+                '${person.name} ${person.lastName}',
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
                 style: TextStyle(
                   fontWeight: FontWeight.w600,
                   fontSize: 14,
@@ -403,7 +336,9 @@ class PersonGridCard extends StatelessWidget {
                 ),
               ),
               Text(
-                '"Zelda"',
+                '"${person.alias}"',
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
                 style: TextStyle(
                   fontWeight: FontWeight.w500,
                   fontSize: 14,
@@ -412,18 +347,29 @@ class PersonGridCard extends StatelessWidget {
               ),
 
               Text(
-                'Actriz de Doblaje',
+                person.currentJob,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
                 style: TextStyle(fontSize: 12, color: Color(0xFF675D64)),
               ),
             ],
           ),
 
           Text(
-            '33 años · 25 abr',
+            formatBirthday(person.birthday),
             style: TextStyle(fontSize: 12, color: Color(0xFF675D64)),
           ),
         ],
       ),
     );
   }
+}
+
+String formatBirthday(String birthday) {
+  final date = DateTime.parse(birthday).toLocal();
+  final yearsOld = DateTime.now().year - date.year;
+
+  final formatDate = DateFormat('dd-MMM', 'es_MX').format(date);
+
+  return "$yearsOld años • $formatDate";
 }
